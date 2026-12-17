@@ -25,7 +25,6 @@
   "vars": {
     "TEAM_DOMAIN": "muddy-union-5fbf.cloudflareaccess.com",
     "POLICY_AUD": "WPISZ-AUD-APLIKACJI-ACCESS",
-    "ALLOWED_EMAIL": "",
     "ALLOWED_SERVICE_TOKENS": ""
   }
 }
