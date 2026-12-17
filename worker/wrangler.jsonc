@@ -1,0 +1,30 @@
+{
+  // Korepetycje na Cloudflare. Szczegóły: README-cloudflare.md
+  "name": "korepetycje",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+
+  // Interfejs (gotowy build Nuxt) z folderu ../public. Worker uruchamia się tylko dla API i plików.
+  "assets": {
+    "directory": "../public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/pliki/*"]
+  },
+
+  "d1_databases": [
+    // baza utworzona 2026-12-17 (schemat już wgrany)
+    { "binding": "DB", "database_name": "korepetycje", "database_id": "4be012d2-40c1-4b4e-9099-c932860528cc" }
+  ],
+  "r2_buckets": [
+    { "binding": "PLIKI", "bucket_name": "korepetycje-pliki" }
+  ],
+
+  // Logowanie Cloudflare Access. TEAM_DOMAIN i POLICY_AUD (AUD aplikacji Access, nie jest sekretem).
+  // ALLOWED_EMAIL ustawiamy jako sekret (npx wrangler secret put ALLOWED_EMAIL), żeby nie trafił do Gita.
+  "vars": {
+    "TEAM_DOMAIN": "muddy-union-5fbf.cloudflareaccess.com",
+    "POLICY_AUD": "b082c47d47e7f0106b853c4c0e86c1b21a7054ccd64c57ade2b946def6aa7762",
+    "ALLOWED_SERVICE_TOKENS": ""
+  }
+}

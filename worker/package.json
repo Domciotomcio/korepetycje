@@ -1,0 +1,14 @@
+{
+  "name": "korepetycje-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "migracja:sql": "node scripts/eksport-d1.mjs ../dane/db.json ../dane/migracja.sql",
+    "migracja:pliki": "node scripts/wgraj-pliki.mjs ../dane/pliki korepetycje-pliki"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
