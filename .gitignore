@@ -1,0 +1,23 @@
+# Dane uczniów (dane osobowe) – nigdy nie trafiają do repozytorium
+dane/
+*.tablica.json
+*.tablica.png
+db.json
+*.bak
+*.backup
+
+# Makieta z prawdziwymi imionami uczniów
+makieta-nuxt-ui.html
+
+# Zależności i pliki budowania frontendu
+node_modules/
+frontend/.nuxt/
+frontend/.output/
+frontend/dist
+
+# Ustawienia lokalne i systemowe
+.env
+.env.*
+.claude/settings.local.json
+Thumbs.db
+.DS_Store

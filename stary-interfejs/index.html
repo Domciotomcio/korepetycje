@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korepetycje</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #fff; --line: #e1e4e8; --text: #1f2430; --muted: #6b7280;
+    --accent: #2f6fed; --accent-d: #2459c4; --ok: #16a34a; --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.45 system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); display: flex; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 7px 12px; border-radius: 8px; }
+  button:hover { background: #f0f2f5; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-d); }
+  button.danger { color: var(--danger); }
+  button.small { padding: 3px 8px; font-size: 13px; }
+  input, textarea { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); }
+  input:focus, textarea:focus { outline: 2px solid #bcd0fb; border-color: var(--accent); }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: .03em; }
+
+  aside { width: 290px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; flex-shrink: 0; }
+  aside header { padding: 16px; border-bottom: 1px solid var(--line); }
+  aside h1 { font-size: 18px; margin: 0 0 12px; }
+  #list { flex: 1; overflow-y: auto; padding: 8px; }
+  .stu { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .stu:hover { background: #f0f2f5; }
+  .stu.active { background: #e6eefe; }
+  .stu .nm { flex: 1; min-width: 0; }
+  .stu .nm b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stu .nm span { display: block; font-size: 12.5px; color: var(--muted); }
+  .stu .nm span.next { color: var(--accent-d); font-size: 12px; }
+  .stu .dot { color: var(--danger); font-size: 11px; margin-left: 4px; }
+  .navbtn { width: 100%; margin-top: 6px; display: flex; align-items: center; gap: 8px; text-align: left; }
+  .navbtn:first-of-type { margin-top: 8px; }
+  .navbtn.active { background: #e6eefe; border-color: #bcd0fb; color: var(--accent-d); font-weight: 600; }
+  .pill { margin-left: auto; background: #f59e0b; color: #fff; border-radius: 999px; font-size: 12px; font-weight: 700; font-style: normal; padding: 0 8px; line-height: 20px; }
+  .pill.red { background: var(--danger); }
+  .pill:empty { display: none; }
+  .stu .join { padding: 3px 9px; font-size: 13px; }
+  aside footer { padding: 12px; border-top: 1px solid var(--line); }
+  aside footer button { width: 100%; }
+
+  main { flex: 1; overflow-y: auto; padding: 24px 32px 60px; }
+  .empty { margin: 15vh auto 0; max-width: 420px; text-align: center; color: var(--muted); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+  .card h2 { font-size: 16px; margin: 0 0 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .top h1 { margin: 0; font-size: 24px; flex: 1; }
+  #status { font-size: 13px; color: var(--muted); }
+  #status.ok { color: var(--ok); }
+  .linkrow { display: flex; gap: 8px; }
+  .linkrow input { flex: 1; }
+  .bigjoin { font-size: 16px; padding: 9px 20px; }
+
+  input[type=checkbox] { width: auto; }
+  .sum { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .sum b { color: var(--text); }
+  .sum .owe { color: var(--danger); }
+  .lform { display: grid; grid-template-columns: 150px 80px 100px 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 14px; }
+  table.lt { width: 100%; border-collapse: collapse; }
+  table.lt th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  table.lt td { padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.lt td input { padding: 5px 7px; }
+  table.lt td.c { text-align: center; width: 70px; }
+  table.bt td, table.bt th { padding: 9px 10px; }
+  table.bt tbody tr { cursor: pointer; }
+  table.bt tbody tr:hover { background: #f0f2f5; }
+  table.bt td.n, table.bt th.n { text-align: right; }
+  table.bt tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
+  .owe { color: var(--danger); font-weight: 600; }
+  .mut { color: var(--muted); }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .day { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-height: 150px; padding: 8px; cursor: pointer; }
+  .day:hover { border-color: #bcd0fb; }
+  .day h3 { display: flex; justify-content: space-between; align-items: center; }
+  .day .plus { opacity: 0; font-size: 16px; font-weight: 700; color: var(--accent); }
+  .day:hover .plus { opacity: 1; }
+  .banner { background: #fffbeb; border-color: #f3d28a; }
+  .trow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .trow:last-child { border-bottom: 0; }
+  .trow.now { background: #eefaf1; margin: 0 -8px; padding: 8px; border-radius: 8px; border-bottom-color: transparent; }
+  .ttm { font-weight: 700; width: 110px; flex-shrink: 0; }
+  .tinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .live { background: var(--ok); color: #fff; border-radius: 999px; font-size: 12px; font-weight: 700; padding: 0 8px; line-height: 20px; }
+  .shead { position: sticky; top: -24px; z-index: 5; background: var(--bg); margin: -24px -32px 16px; padding: 20px 32px 0; border-bottom: 1px solid var(--line); }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 8px 14px; color: var(--muted); font-weight: 600; }
+  .tabs button:hover { background: none; color: var(--text); }
+  .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .menu { position: fixed; z-index: 12; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.16); padding: 4px; min-width: 170px; display: flex; flex-direction: column; }
+  .menu button { border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 6px; }
+  .menu button:hover { background: #f0f2f5; }
+  #modal { position: fixed; inset: 0; background: rgba(15,18,25,.45); display: none; align-items: flex-start; justify-content: center; padding-top: 10vh; z-index: 15; }
+  #modal.on { display: flex; }
+  .dlg { background: var(--panel); border-radius: 14px; padding: 20px; width: min(560px, 94vw); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .dlg h2 { margin: 0 0 14px; font-size: 18px; }
+  .dlg select { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); }
+  .mform { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .mact { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .mact .left { margin-right: auto; }
+  .day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .day h3 { font-size: 13px; margin: 0 0 8px; color: var(--muted); }
+  .day.today h3 { color: var(--accent); }
+  .appt { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 13px; cursor: pointer; background: #fafbff; }
+  .appt:hover { background: #f0f4ff; }
+  .appt.past { border-left-color: #f59e0b; background: #fffbeb; }
+  .appt.edit { outline: 2px solid var(--accent); }
+  .appt .tm { font-weight: 700; }
+  .appt .btns { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+  .appt .btns button { padding: 1px 7px; font-size: 13px; }
+  .pend { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .pend:last-child { border-bottom: 0; }
+  @media (max-width: 1300px) { .week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 800px) { .week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  #drop { border: 2px dashed #c5cbd5; border-radius: 12px; padding: 22px; text-align: center; color: var(--muted); margin-bottom: 14px; }
+  #drop.over { border-color: var(--accent); background: #eef3fe; color: var(--accent); }
+  #drop button { margin-top: 8px; }
+  .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .file { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .thumb { height: 130px; background: #eceff3; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 34px; color: #8a93a2; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .fmeta { padding: 8px 10px; font-size: 13px; flex: 1; }
+  .fmeta b { display: block; word-break: break-word; font-weight: 600; }
+  .fmeta span { color: var(--muted); font-size: 12px; }
+  .fact { display: flex; gap: 6px; padding: 0 10px 10px; }
+
+  #lightbox { position: fixed; inset: 0; background: rgba(15,18,25,.88); display: none; align-items: center; justify-content: center; z-index: 10; }
+  #lightbox.on { display: flex; }
+  #lightbox img { max-width: 94vw; max-height: 92vh; border-radius: 6px; background: #fff; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1f2430; color: #fff; padding: 9px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  #toast.on { opacity: 1; }
+  @media (max-width: 800px) { body { flex-direction: column; } aside { width: 100%; height: 38vh; } .grid2, .grid3 { grid-template-columns: 1fr; } main { padding: 16px; } .shead { top: -16px; margin: -16px -16px 14px; padding: 12px 16px 0; } .tabs button { padding: 8px 10px; } .mform { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>📚 Korepetycje</h1>
+    <input id="search" type="search" placeholder="Szukaj ucznia…" autocomplete="off">
+    <button id="cal" class="navbtn">📅 Kalendarz <i class="pill" id="calBadge" title="Terminy do potwierdzenia"></i></button>
+    <button id="billing" class="navbtn">💰 Rozliczenia <i class="pill red" id="billBadge" title="Łącznie do zapłaty"></i></button>
+  </header>
+  <div id="list"></div>
+  <footer><button class="primary" id="add">+ Dodaj ucznia</button></footer>
+</aside>
+
+<main id="main"></main>
+
+<div id="lightbox"><img alt=""></div>
+<div id="modal"><div class="dlg"></div></div>
+<div id="toast"></div>
+
+<script src="/tablica.js"></script>
+<script>
+const $ =(s, el = document) => el.querySelector(s);
+const state = { students: [], sel: null, files: [], q: '' };
+let saveTimer = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch('/api' + path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Błąd ' + r.status);
+  return data;
+}
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200);
+}
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e[k] = v;
+  }
+  for (const k of kids) e.append(k);
+  return e;
+}
+const fullName = s => `${s.imie} ${s.nazwisko}`.trim();
+const subline = s => [s.przedmiot, s.klasa].filter(Boolean).join(' · ');
+function normUrl(u) {
+  u = (u || '').trim();
+  if (!u) return '';
+  return /^https?:\/\//i.test(u) ? u : 'https://' + u;
+}
+function fmtSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+function fmtDate(ms) { return new Date(ms).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+const isImg = n => /\.(png|jpe?g|gif|webp)$/i.test(n);
+const fileUrl = (id, n) => `/pliki/${id}/${encodeURIComponent(n)}`;
+
+async function loadStudents() {
+  state.students = await api('/students');
+  state.students.sort((a, b) => fullName(a).localeCompare(fullName(b), 'pl'));
+  renderList();
+}
+
+function updateNav() {
+  const now = new Date(), n = allAppts().filter(({ a }) => endOf(a) < now).length;
+  $('#calBadge').textContent = n || '';
+  const owe = state.students.reduce((t, s) => t + totals(s.lekcje || []).doZaplaty, 0);
+  $('#billBadge').textContent = owe > 0 ? money(owe) : '';
+  $('#cal').classList.toggle('active', state.view === 'calendar');
+  $('#billing').classList.toggle('active', state.view === 'billing');
+}
+
+function renderList() {
+  const list = $('#list'); list.replaceChildren();
+  const q = state.q.toLowerCase();
+  const shown = state.students.filter(s => !q || (fullName(s) + ' ' + subline(s)).toLowerCase().includes(q));
+  if (!shown.length) list.append(el('div', { class: 'empty', textContent: state.students.length ? 'Brak wyników' : 'Nie ma jeszcze uczniów' }));
+  for (const s of shown) {
+    const nameEl = el('b', { textContent: fullName(s) || '(bez nazwy)' });
+    const owe = totals(s.lekcje || []).doZaplaty;
+    if (owe > 0) nameEl.append(el('span', { class: 'dot', textContent: '●', title: `Do zapłaty: ${money(owe)}` }));
+    const nxt = nextLabel(s);
+    const row = el('div', { class: 'stu' + (s.id === state.sel ? ' active' : ''), onclick: () => select(s.id) },
+      el('div', { class: 'nm' }, nameEl, el('span', { textContent: subline(s) || ' ' }),
+        nxt ? el('span', { class: 'next', textContent: '▸ ' + nxt }) : ''));
+    if (s.link) row.append(el('button', { class: 'join small', textContent: 'Dołącz', title: 'Otwórz spotkanie',
+      onclick: e => { e.stopPropagation(); window.open(normUrl(s.link), '_blank', 'noopener'); } }));
+    list.append(row);
+  }
+  updateNav();
+}
+
+async function select(id) {
+  if (id !== state.sel) state.tab = 'przeglad';
+  state.view = null; state.sel = id; location.hash = id;
+  state.files = await api(`/students/${id}/files`);
+  renderList(); renderMain();
+}
+
+// ---------- lekcje i rozliczenia ----------
+const p2 = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+const money = n => (Math.round(n * 100) / 100).toLocaleString('pl-PL', { maximumFractionDigits: 2 }) + ' zł';
+function parseRate(s) { const m = String(s.stawka || '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : 0; }
+function totals(list) {
+  const t = { n: list.length, godz: 0, razem: 0, zaplacono: 0, doZaplaty: 0, nDo: 0 };
+  for (const l of list) {
+    t.godz += (l.czas || 0) / 60; t.razem += l.kwota || 0;
+    if (l.zaplacone) t.zaplacono += l.kwota || 0; else { t.doZaplaty += l.kwota || 0; t.nDo++; }
+  }
+  return t;
+}
+function lessonApi(s, method, lid, body) {
+  return api(`/students/${s.id}/lessons${lid ? '/' + lid : ''}`, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+}
+
+function lessonsCard(s) {
+  s.lekcje = s.lekcje || [];
+  const card = el('div', { class: 'card', id: 'lessonsCard' });
+  const sum = el('div', { class: 'sum' });
+  const rowsBody = el('tbody');
+  const refreshSum = () => {
+    const t = totals(s.lekcje); sum.replaceChildren();
+    sum.append(`Lekcji: `, el('b', { textContent: t.n }), ` · godzin: `, el('b', { textContent: +t.godz.toFixed(2) }), ` · zapłacono: `, el('b', { textContent: money(t.zaplacono) }), ` · do zapłaty: `,
+      el('b', { class: t.doZaplaty > 0 ? 'owe' : '', textContent: money(t.doZaplaty) + (t.nDo ? ` (${t.nDo} lekcji)` : '') }));
+    if (t.nDo) sum.append(' ', el('button', { class: 'small', textContent: 'Oznacz wszystkie jako zapłacone', onclick: async () => {
+      if (!confirm(`Oznaczyć jako zapłacone wszystkie lekcje (${t.nDo}) na kwotę ${money(t.doZaplaty)}?`)) return;
+      for (const l of s.lekcje.filter(x => !x.zaplacone)) Object.assign(l, await lessonApi(s, 'PUT', l.id, { zaplacone: true }));
+      renderRows(); refreshSum(); loadStudents(); } }));
+  };
+  const field = (lbl, inp) => el('div', {}, el('label', { textContent: lbl }), inp);
+  const fDate = el('input', { type: 'date', value: todayStr() });
+  const fTime = el('input', { type: 'number', min: 0, step: 5, value: 60 });
+  const fKw = el('input', { type: 'number', min: 0, step: 5, value: parseRate(s) || '' });
+  const fTemat = el('input', { placeholder: 'Co przerobiono' });
+  const fZad = el('input', { placeholder: 'Co zadane' });
+  const add = async () => {
+    const l = await lessonApi(s, 'POST', null, { data: fDate.value, czas: fTime.value, kwota: fKw.value, temat: fTemat.value, zadane: fZad.value, zaplacone: false });
+    s.lekcje.push(l); fTemat.value = ''; fZad.value = ''; renderRows(); refreshSum(); loadStudents(); toast('Lekcja dodana');
+  };
+  [fTemat, fZad].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') add(); }));
+
+  function renderRows() {
+    rowsBody.replaceChildren();
+    const sorted = [...s.lekcje].sort((a, b) => (b.data + b.id).localeCompare(a.data + a.id));
+    for (const l of sorted) {
+      const save = async (patch) => { Object.assign(l, await lessonApi(s, 'PUT', l.id, patch)); refreshSum(); loadStudents(); };
+      const inp = (key, type, w) => el('input', { type, value: l[key] ?? '', style: w ? `width:${w}px` : '', onchange: e => save({ [key]: e.target.value }) });
+      rowsBody.append(el('tr', {},
+        el('td', { style: 'width:150px' }, inp('data', 'date')),
+        el('td', { style: 'width:80px' }, inp('czas', 'number')),
+        el('td', { style: 'width:100px' }, inp('kwota', 'number')),
+        el('td', {}, inp('temat', 'text')),
+        el('td', {}, inp('zadane', 'text')),
+        el('td', { class: 'c' }, el('input', { type: 'checkbox', checked: !!l.zaplacone, title: 'Zapłacone', onchange: e => save({ zaplacone: e.target.checked }) })),
+        el('td', { class: 'c', style: 'width:50px' }, el('button', { class: 'small danger', textContent: '✕', title: 'Usuń lekcję', onclick: async () => {
+          if (!confirm(`Usunąć lekcję z dnia ${l.data}?`)) return;
+          await lessonApi(s, 'DELETE', l.id); s.lekcje = s.lekcje.filter(x => x.id !== l.id); renderRows(); refreshSum(); loadStudents(); } }))));
+    }
+    if (!sorted.length) rowsBody.append(el('tr', {}, el('td', { colSpan: 7, style: 'color:var(--muted);padding:10px 6px', textContent: 'Brak lekcji. Dodaj pierwszą powyżej.' })));
+    card.querySelector('h2').textContent = `Lekcje (${s.lekcje.length})`;
+  }
+  card.append(el('h2', { textContent: 'Lekcje' }), sum,
+    el('div', { class: 'lform' }, field('Data', fDate), field('Minuty', fTime), field('Kwota (zł)', fKw), field('Temat', fTemat), field('Zadane', fZad),
+      el('button', { class: 'primary', textContent: 'Dodaj lekcję', onclick: add })),
+    el('table', { class: 'lt' },
+      el('thead', {}, el('tr', {}, ...['Data', 'Minuty', 'Kwota', 'Temat', 'Zadane', 'Zapł.', ''].map(h => el('th', { textContent: h })))), rowsBody));
+  renderRows(); refreshSum();
+  return card;
+}
+
+function renderBilling() {
+  const main = $('#main'); main.replaceChildren();
+  const monthOf = l => l.data.slice(0, 7);
+  const months = [...new Set(state.students.flatMap(s => (s.lekcje || []).map(monthOf)))].sort().reverse();
+  if (state.month && !months.includes(state.month)) state.month = '';
+  const monthName = m => { const [y, mo] = m.split('-'); return new Date(+y, +mo - 1, 1).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' }); };
+  const sel = el('select', { style: 'padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit', onchange: e => { state.month = e.target.value; renderBilling(); } },
+    el('option', { value: '', textContent: 'Wszystkie miesiące' }), ...months.map(m => el('option', { value: m, textContent: monthName(m), selected: m === state.month })));
+  sel.value = state.month || '';
+
+  const rows = [], all = [];
+  for (const s of state.students) {
+    const ls = (s.lekcje || []).filter(l => !state.month || monthOf(l) === state.month);
+    if (!ls.length) continue;
+    all.push(...ls); rows.push({ s, t: totals(ls) });
+  }
+  rows.sort((a, b) => b.t.doZaplaty - a.t.doZaplaty || fullName(a.s).localeCompare(fullName(b.s), 'pl'));
+  const T = totals(all);
+  const num = (txt, cls = '') => el('td', { class: 'n ' + cls, textContent: txt });
+  const table = el('table', { class: 'lt bt' },
+    el('thead', {}, el('tr', {}, el('th', { textContent: 'Uczeń' }), ...['Lekcji', 'Godzin', 'Razem', 'Zapłacono', 'Do zapłaty'].map(h => el('th', { class: 'n', textContent: h })))),
+    el('tbody', {}, ...rows.map(({ s, t }) => el('tr', { onclick: () => select(s.id) },
+      el('td', { textContent: fullName(s) }), num(t.n), num(+t.godz.toFixed(2)), num(money(t.razem)), num(money(t.zaplacono)), num(money(t.doZaplaty), t.doZaplaty > 0 ? 'owe' : '')))),
+    el('tfoot', {}, el('tr', {}, el('td', { textContent: 'Razem' }), num(T.n), num(+T.godz.toFixed(2)), num(money(T.razem)), num(money(T.zaplacono)), num(money(T.doZaplaty), T.doZaplaty > 0 ? 'owe' : ''))));
+  main.append(
+    el('div', { class: 'top' }, el('h1', { textContent: '💰 Rozliczenia' }), sel),
+    el('div', { class: 'card' }, rows.length ? table : el('div', { style: 'color:var(--muted)', textContent: 'Brak lekcji w tym okresie. Dodaj je w karcie ucznia.' })));
+}
+
+async function showBilling() {
+  state.view = 'billing'; state.sel = null; location.hash = 'rozliczenia';
+  await loadStudents(); renderBilling();
+}
+
+// ---------- kalendarz ----------
+const DOW = ['pon', 'wt', 'śr', 'czw', 'pt', 'sob', 'niedz'];
+const ymd = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+const addDaysLocal = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const startOf = a => new Date(`${a.data}T${a.godzina}`);
+const endOf = a => new Date(startOf(a).getTime() + (a.czas || 0) * 60000);
+const hm = d => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const dm = d => `${p2(d.getDate())}.${p2(d.getMonth() + 1)}`;
+const allAppts = () => state.students.flatMap(s => (s.terminy || []).map(a => ({ s, a })));
+function apptApi(s, method, aid, body) {
+  return api(`/students/${s.id}/appointments${aid ? '/' + aid : ''}`, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+}
+async function showCalendar() {
+  state.view = 'calendar'; state.sel = null; location.hash = 'kalendarz';
+  await loadStudents(); renderCalendar();
+}
+async function completeAppt(s, a) {
+  await lessonApi(s, 'POST', null, { data: a.data, czas: a.czas, kwota: parseRate(s), temat: a.temat, zadane: '', zaplacone: false });
+  await apptApi(s, 'DELETE', a.id);
+  toast('Lekcja dodana do historii i rozliczeń');
+  await loadStudents(); renderCalendar();
+}
+
+// ---------- menu kontekstowe i okno dialogowe ----------
+function closeMenu() { const m = $('#menu'); if (m) m.remove(); }
+function openMenu(anchor, items) {
+  closeMenu();
+  const m = el('div', { class: 'menu', id: 'menu' }, ...items.map(it => el('button', { class: it.danger ? 'danger' : '', textContent: it.label,
+    onclick: e => { e.stopPropagation(); closeMenu(); it.fn(); } })));
+  document.body.append(m);
+  const r = anchor.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
+  m.style.top = (r.bottom + 4 + m.offsetHeight > innerHeight ? Math.max(8, r.top - 4 - m.offsetHeight) : r.bottom + 4) + 'px';
+}
+function closeModal() { const m = $('#modal'); m.classList.remove('on'); $('.dlg', m).replaceChildren(); }
+function openModal(...kids) { const m = $('#modal'); $('.dlg', m).replaceChildren(...kids); m.classList.add('on'); }
+
+const byStart = (x, y) => startOf(x.a) - startOf(y.a);
+function whenLabel(a) {
+  const t = startOf(a);
+  const day = a.data === todayStr() ? 'dziś' : a.data === ymd(addDaysLocal(new Date(), 1)) ? 'jutro' : `${DOW[(t.getDay() + 6) % 7]} ${dm(t)}`;
+  return `${day} ${a.godzina}`;
+}
+function nextLabel(s) {
+  const now = new Date();
+  const a = (s.terminy || []).filter(x => endOf(x) >= now).sort((x, y) => startOf(x) - startOf(y))[0];
+  return a ? whenLabel(a) : '';
+}
+
+async function deleteAppt(s, a) {
+  if (!confirm(`Usunąć termin: ${fullName(s)}, ${a.data} ${a.godzina}?`)) return false;
+  await apptApi(s, 'DELETE', a.id);
+  await loadStudents(); renderMain();
+  return true;
+}
+
+// Okno planowania / edycji terminu. edit = { s, a } przy edycji; date, studentId – wartości początkowe.
+function openApptModal({ edit = null, date = '', studentId = '' } = {}) {
+  closeMenu();
+  const title = el('h2', { textContent: edit ? `Edytuj termin – ${fullName(edit.s)}` : 'Zaplanuj lekcję' });
+  if (!state.students.length) {
+    openModal(title, el('div', { class: 'mut', textContent: 'Najpierw dodaj ucznia (przycisk po lewej).' }),
+      el('div', { class: 'mact' }, el('button', { textContent: 'Zamknij', onclick: closeModal })));
+    return;
+  }
+  const stuSel = el('select', { disabled: !!edit }, ...state.students.map(s => el('option', { value: s.id, textContent: fullName(s) })));
+  stuSel.value = edit ? edit.s.id : (studentId || state.calStudent || state.students[0].id);
+  const fDate = el('input', { type: 'date', value: edit ? edit.a.data : (date || todayStr()) });
+  const fTime = el('input', { type: 'time', value: edit ? edit.a.godzina : '16:00' });
+  const fCzas = el('input', { type: 'number', min: 5, step: 5, value: edit ? edit.a.czas : 60 });
+  const fWeeks = el('input', { type: 'number', min: 1, max: 52, value: 1, title: 'Ile kolejnych tygodni (co 7 dni) dodać' });
+  const fTemat = el('input', { placeholder: 'np. powtórka przed sprawdzianem', value: edit ? edit.a.temat : '' });
+  const field = (lbl, inp, span) => el('div', { style: span ? `grid-column:span ${span}` : '' }, el('label', { textContent: lbl }), inp);
+  const submit = async () => {
+    const s = state.students.find(x => x.id === stuSel.value);
+    if (!s) { toast('Najpierw dodaj ucznia'); return; }
+    if (!fDate.value) { toast('Podaj datę'); return; }
+    const body = { data: fDate.value, godzina: fTime.value || '16:00', czas: fCzas.value, temat: fTemat.value };
+    try {
+      if (edit) await apptApi(s, 'PUT', edit.a.id, body);
+      else await apptApi(s, 'POST', null, { ...body, powtorz: fWeeks.value });
+    } catch (e) { toast('Błąd: ' + e.message); return; }
+    toast(edit ? 'Termin zapisany' : (+fWeeks.value > 1 ? `Dodano terminy: ${fWeeks.value}` : 'Termin dodany'));
+    state.calStudent = s.id;
+    const [y, m, d] = fDate.value.split('-').map(Number); state.weekStart = mondayOf(new Date(y, m - 1, d));
+    closeModal(); await loadStudents(); renderMain();
+  };
+  const form = el('div', { class: 'mform', onkeydown: e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') submit(); } },
+    field('Uczeń', stuSel, 3), field('Data', fDate), field('Godzina', fTime), field('Minuty', fCzas),
+    ...(edit ? [] : [field('Tygodni', fWeeks)]), field('Notatka', fTemat, edit ? 3 : 2));
+  const actions = el('div', { class: 'mact' },
+    ...(edit ? [el('button', { class: 'danger left', textContent: 'Usuń termin', onclick: async () => { if (await deleteAppt(edit.s, edit.a)) closeModal(); } })] : []),
+    el('button', { textContent: 'Anuluj', onclick: closeModal }),
+    el('button', { class: 'primary', textContent: edit ? 'Zapisz' : 'Dodaj', onclick: submit }));
+  openModal(title, form, actions);
+  setTimeout(() => (edit ? fDate : stuSel).focus(), 0);
+}
+
+function renderCalendar() {
+  const main = $('#main'); main.replaceChildren();
+  if (!state.weekStart) state.weekStart = mondayOf(new Date());
+  const ws = state.weekStart, now = new Date(), todayS = todayStr(), all = allAppts();
+  const apptMenu = (s, a) => e => {
+    e.stopPropagation();
+    openMenu(e.currentTarget, [
+      { label: '✓ Odbyła się', fn: () => completeAppt(s, a) },
+      { label: '✏️ Edytuj termin', fn: () => openApptModal({ edit: { s, a } }) },
+      { label: '👤 Karta ucznia', fn: () => select(s.id) },
+      { label: '✕ Usuń termin', danger: true, fn: () => deleteAppt(s, a) }]);
+  };
+  const join = s => () => window.open(normUrl(s.link), '_blank', 'noopener');
+
+  // --- nagłówek ---
+  const head = el('div', { class: 'top' }, el('h1', { textContent: '📅 Kalendarz' }),
+    el('button', { class: 'primary', textContent: '+ Zaplanuj lekcję', onclick: () => openApptModal({}) }));
+
+  // --- do potwierdzenia (minęły, a nie zostały oznaczone jako odbyte) ---
+  const past = all.filter(({ a }) => endOf(a) < now).sort((x, y) => startOf(y.a) - startOf(x.a));
+  const pend = past.length ? el('div', { class: 'card banner' }, el('h2', { textContent: `⏳ Do potwierdzenia (${past.length})` }),
+    el('div', { class: 'mut', style: 'margin-bottom:6px;font-size:13px', textContent: 'Te terminy już minęły. Potwierdź, że lekcja się odbyła (trafi do historii i rozliczeń), albo usuń termin.' }),
+    ...past.map(({ s, a }) => el('div', { class: 'pend' },
+      el('span', { style: 'width:150px', textContent: `${DOW[(startOf(a).getDay() + 6) % 7]} ${dm(startOf(a))} ${a.godzina}` }),
+      el('b', { style: 'flex:1', textContent: fullName(s) + (a.temat ? ` – ${a.temat}` : '') }),
+      el('button', { class: 'small primary', textContent: '✓ Odbyła się', onclick: () => completeAppt(s, a) }),
+      el('button', { class: 'small danger', textContent: 'Usuń', onclick: () => deleteAppt(s, a) })))) : null;
+
+  // --- dziś ---
+  const todays = all.filter(x => x.a.data === todayS && endOf(x.a) >= now).sort(byStart);
+  const nextUp = all.filter(x => endOf(x.a) >= now).sort(byStart)[0];
+  const todayCard = el('div', { class: 'card' }, el('h2', { textContent: `Dziś · ${DOW[(now.getDay() + 6) % 7]} ${dm(now)}` }),
+    ...(todays.length ? todays.map(({ s, a }) => {
+      const live = startOf(a) <= now;
+      return el('div', { class: 'trow' + (live ? ' now' : '') },
+        el('span', { class: 'ttm', textContent: `${a.godzina}–${hm(endOf(a))}` }),
+        el('div', { class: 'tinfo' }, el('b', { textContent: fullName(s) }), a.temat ? el('span', { class: 'mut', textContent: a.temat }) : ''),
+        live ? el('span', { class: 'live', textContent: 'trwa' }) : '',
+        s.link ? el('button', { class: 'primary', textContent: '🎥 Dołącz', onclick: join(s) }) : '',
+        el('button', { textContent: '✓ Odbyła się', onclick: () => completeAppt(s, a) }),
+        el('button', { textContent: '⋯', title: 'Więcej', onclick: apptMenu(s, a) }));
+    }) : [el('div', { class: 'mut', textContent: nextUp
+      ? `Na dziś nie ma już lekcji. Następna: ${whenLabel(nextUp.a)} – ${fullName(nextUp.s)}.`
+      : 'Brak zaplanowanych lekcji. Użyj przycisku „+ Zaplanuj lekcję”.' })]));
+
+  // --- tydzień ---
+  const weekItems = all.filter(({ a }) => a.data >= ymd(ws) && a.data <= ymd(addDaysLocal(ws, 6)));
+  const hours = weekItems.reduce((t, { a }) => t + (a.czas || 0) / 60, 0);
+  const weekBar = el('div', { class: 'top', style: 'margin-bottom:10px' },
+    el('button', { textContent: '‹', title: 'Poprzedni tydzień', onclick: () => { state.weekStart = addDaysLocal(ws, -7); renderCalendar(); } }),
+    el('button', { textContent: 'Dziś', onclick: () => { state.weekStart = mondayOf(new Date()); renderCalendar(); } }),
+    el('button', { textContent: '›', title: 'Następny tydzień', onclick: () => { state.weekStart = addDaysLocal(ws, 7); renderCalendar(); } }),
+    el('span', { class: 'mut', textContent: `${dm(ws)} – ${dm(addDaysLocal(ws, 6))}.${addDaysLocal(ws, 6).getFullYear()} · lekcji: ${weekItems.length} · godzin: ${+hours.toFixed(2)}` }));
+  const week = el('div', { class: 'week' });
+  for (let i = 0; i < 7; i++) {
+    const day = addDaysLocal(ws, i), ds = ymd(day);
+    const col = el('div', { class: 'day' + (ds === todayS ? ' today' : ''), onclick: () => openApptModal({ date: ds }) },
+      el('h3', {}, el('span', { textContent: `${DOW[i]} ${dm(day)}` }), el('span', { class: 'plus', textContent: '+', title: 'Zaplanuj lekcję tego dnia' })));
+    for (const { s, a } of all.filter(x => x.a.data === ds).sort(byStart)) {
+      col.append(el('div', { class: 'appt' + (endOf(a) < now ? ' past' : ''), title: 'Kliknij, aby edytować',
+        onclick: e => { e.stopPropagation(); openApptModal({ edit: { s, a } }); } },
+        el('div', { class: 'tm', textContent: `${a.godzina}–${hm(endOf(a))}` }),
+        el('div', { textContent: fullName(s) }),
+        a.temat ? el('div', { class: 'mut', textContent: a.temat }) : '',
+        el('div', { class: 'btns' },
+          s.link ? el('button', { class: 'small primary', textContent: 'Dołącz', title: 'Dołącz do spotkania', onclick: e => { e.stopPropagation(); join(s)(); } }) : '',
+          el('button', { class: 'small', textContent: '⋯', title: 'Więcej', onclick: apptMenu(s, a) }))));
+    }
+    week.append(col);
+  }
+  main.append(head, ...(pend ? [pend] : []), todayCard, weekBar, week);
+}
+
+function apptsCard(s) {
+  const now = new Date();
+  const up = (s.terminy || []).filter(a => endOf(a) >= now).sort((a, b) => startOf(a) - startOf(b)).slice(0, 6);
+  return el('div', { class: 'card' },
+    el('div', { class: 'top', style: 'margin-bottom:10px' }, el('h2', { style: 'margin:0;flex:1', textContent: 'Najbliższe terminy' }),
+      el('button', { textContent: '📅 Kalendarz', onclick: () => { state.calStudent = s.id; showCalendar(); } }),
+      el('button', { class: 'primary', textContent: '+ Zaplanuj lekcję', onclick: () => openApptModal({ studentId: s.id }) })),
+    up.length ? el('div', {}, ...up.map(a => el('div', { style: 'padding:3px 0', textContent: `${DOW[(startOf(a).getDay() + 6) % 7]} ${dm(startOf(a))}.${startOf(a).getFullYear()} · ${a.godzina}–${hm(endOf(a))}${a.temat ? ' · ' + a.temat : ''}` })))
+      : el('div', { class: 'mut', textContent: 'Brak zaplanowanych terminów.' }));
+}
+
+function renderMain() {
+  updateNav();
+  if (state.view === 'calendar') return renderCalendar();
+  if (state.view === 'billing') return renderBilling();
+  const main = $('#main'); main.replaceChildren();
+  const s = state.students.find(x => x.id === state.sel);
+  if (!s) {
+    main.append(el('div', { class: 'empty' }, el('h2', { textContent: 'Wybierz ucznia' }),
+      el('p', { textContent: 'albo dodaj nowego przyciskiem po lewej. Przy każdym uczniu trzymasz dane, stały link do spotkania i wszystkie pliki z lekcji.' })));
+    return;
+  }
+
+  const status = el('span', { id: 'status', textContent: '' });
+  const fields = {};
+  const field = (key, label, ph = '', tag = 'input') => {
+    const inp = el(tag, { placeholder: ph, value: s[key] || '', oninput: scheduleSave });
+    if (tag === 'textarea') inp.rows = 5;
+    fields[key] = inp;
+    return el('div', {}, el('label', { textContent: label }), inp);
+  };
+  function scheduleSave() {
+    status.className = ''; status.textContent = 'Zapisywanie…';
+    clearTimeout(saveTimer); saveTimer = setTimeout(save, 600);
+    refreshTitleAndJoin();
+  }
+  async function save() {
+    const body = {}; for (const k in fields) body[k] = fields[k].value;
+    try {
+      const u = await api('/students/' + s.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      Object.assign(s, u); status.className = 'ok'; status.textContent = '✓ Zapisano'; renderList();
+    } catch (e) { status.textContent = 'Błąd zapisu: ' + e.message; }
+  }
+
+  const title = el('h1');
+  const joinBtn = el('button', { class: 'primary bigjoin', textContent: '🎥 Dołącz do spotkania', onclick: () => {
+    const u = normUrl(fields.link.value);
+    if (u) window.open(u, '_blank', 'noopener'); } });
+  const copyBtn = el('button', { textContent: 'Kopiuj', onclick: async () => {
+    const u = normUrl(fields.link.value); if (!u) return;
+    await navigator.clipboard.writeText(u); toast('Link skopiowany'); } });
+  function refreshTitleAndJoin() {
+    title.textContent = `${fields.imie.value} ${fields.nazwisko.value}`.trim() || 'Nowy uczeń';
+    joinBtn.disabled = copyBtn.disabled = !fields.link.value.trim();
+  }
+
+  const delBtn = el('button', { class: 'danger', textContent: 'Usuń ucznia', onclick: async () => {
+    if (!confirm(`Usunąć ucznia: ${fullName(s)}?\nJego pliki trafią do folderu dane/kosz (nie znikną bezpowrotnie).`)) return;
+    await api('/students/' + s.id, { method: 'DELETE' });
+    state.sel = null; location.hash = ''; await loadStudents(); renderMain();
+  } });
+
+  const linkCard = el('div', { class: 'card' },
+    el('h2', { textContent: 'Spotkanie online' }),
+    el('label', { textContent: 'Stały link do spotkania' }),
+    el('div', { class: 'linkrow' },
+      (fields.link = el('input', { placeholder: 'np. https://meet.google.com/abc-defg-hij', value: s.link || '', oninput: scheduleSave })),
+      copyBtn));
+  const daneCard = el('div', { class: 'card' }, el('h2', { textContent: 'Dane ucznia' }),
+    el('div', { class: 'grid2' }, field('imie', 'Imię'), field('nazwisko', 'Nazwisko')),
+    el('div', { style: 'height:12px' }),
+    el('div', { class: 'grid3' }, field('przedmiot', 'Przedmiot / zakres', 'np. matematyka podstawowa'), field('klasa', 'Klasa', 'np. 2 LO'), field('stawka', 'Stawka', 'np. 100 zł / 60 min')),
+    el('div', { style: 'height:12px' }),
+    field('notatki', 'Notatki', 'Co przerobione, co zadane, na co uważać…', 'textarea'));
+
+  // zakładki
+  const tabDefs = [['przeglad', 'Przegląd'], ['lekcje', 'Lekcje'], ['pliki', 'Pliki i tablice']];
+  const panels = {}, tabBtns = {};
+  const showTab = k => {
+    state.tab = k;
+    for (const [id] of tabDefs) { panels[id].hidden = id !== k; tabBtns[id].classList.toggle('active', id === k); }
+  };
+  for (const [id, label] of tabDefs) { tabBtns[id] = el('button', { textContent: label, onclick: () => showTab(id) }); panels[id] = el('div'); }
+  panels.przeglad.append(linkCard, daneCard, apptsCard(s));
+  panels.lekcje.append(lessonsCard(s));
+  panels.pliki.append(filesArea(s));
+
+  main.append(
+    el('div', { class: 'shead' },
+      el('div', { class: 'top', style: 'margin-bottom:8px' }, title, status, joinBtn, delBtn),
+      el('div', { class: 'tabs' }, ...tabDefs.map(([id]) => tabBtns[id]))),
+    ...tabDefs.map(([id]) => panels[id]));
+  showTab(tabDefs.some(([id]) => id === state.tab) ? state.tab : 'przeglad');
+  refreshTitleAndJoin();
+}
+
+const isBoardJson = n => /\.tablica\.json$/i.test(n);
+const isBoardPng = n => /\.tablica\.png$/i.test(n);
+const boardBase = n => n.replace(/\.tablica\.json$/i, '');
+
+function openBoard(s, base) {
+  const imageNames = state.files.filter(f => isImg(f.name) && !isBoardPng(f.name)).map(f => f.name);
+  Whiteboard.open({ studentId: s.id, studentName: fullName(s), name: base, imageNames, onClose: reloadFiles });
+}
+
+function boardsCard(s) {
+  const boards = state.files.filter(f => isBoardJson(f.name));
+  const png = new Map(state.files.filter(f => isBoardPng(f.name)).map(f => [f.name.toLowerCase(), f]));
+  const wrap = el('div', { class: 'card' },
+    el('div', { class: 'top', style: 'margin-bottom:12px' },
+      el('h2', { style: 'margin:0;flex:1', textContent: `Tablice (${boards.length})` }),
+      el('button', { class: 'primary', textContent: '+ Nowa tablica', onclick: () => openBoard(s, null) })));
+  const grid = el('div', { class: 'files' });
+  for (const b of boards) {
+    const base = boardBase(b.name), p = png.get((base + '.tablica.png').toLowerCase());
+    const thumb = el('div', { class: 'thumb', onclick: () => openBoard(s, base) },
+      p ? el('img', { src: fileUrl(s.id, p.name) + '?v=' + Math.round(p.added), alt: base }) : '🧮');
+    grid.append(el('div', { class: 'file' }, thumb,
+      el('div', { class: 'fmeta' }, el('b', { textContent: base }), el('span', { textContent: `${fmtDate(b.added)} · ${fmtSize(b.size)}` })),
+      el('div', { class: 'fact' },
+        el('button', { class: 'small', textContent: 'Otwórz', onclick: () => openBoard(s, base) }),
+        p ? el('a', { class: 'small', href: fileUrl(s.id, p.name), download: base + '.png', textContent: 'PNG', style: 'align-self:center;font-size:13px' }) : '',
+        el('button', { class: 'small danger', textContent: 'Usuń', onclick: async () => {
+          if (!confirm(`Usunąć tablicę „${base}”? (trafi do dane/kosz)`)) return;
+          await api(`/students/${s.id}/files/${encodeURIComponent(b.name)}`, { method: 'DELETE' });
+          if (p) await api(`/students/${s.id}/files/${encodeURIComponent(p.name)}`, { method: 'DELETE' }).catch(() => {});
+          reloadFiles(); } }))));
+  }
+  if (!boards.length) grid.append(el('div', { style: 'color:var(--muted);grid-column:1/-1', textContent: 'Brak tablic. Kliknij „Nowa tablica”, wklej zadanie z książki i rozwiązuj.' }));
+  wrap.append(grid);
+  return wrap;
+}
+
+function filesArea(s) { return el('div', { id: 'filesArea' }, boardsCard(s), filesCard(s)); }
+
+function filesCard(s) {
+  const plain = state.files.filter(f => !isBoardJson(f.name) && !isBoardPng(f.name));
+  const wrap = el('div', { class: 'card' }, el('h2', { textContent: `Pliki (${plain.length})` }));
+  const picker = el('input', { type: 'file', multiple: true, hidden: true, onchange: () => { upload([...picker.files]); picker.value = ''; } });
+  const drop = el('div', { id: 'drop' },
+    el('div', { textContent: 'Przeciągnij tu pliki albo wklej zrzut ekranu z schowka (Ctrl+V)' }),
+    el('button', { textContent: 'Wybierz pliki…', onclick: () => picker.click() }), picker);
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => upload([...e.dataTransfer.files]));
+  wrap.append(drop);
+
+  const grid = el('div', { class: 'files' });
+  for (const f of plain) {
+    const url = fileUrl(s.id, f.name);
+    const thumb = el('div', { class: 'thumb', onclick: () => isImg(f.name) ? openLightbox(url) : window.open(url, '_blank') },
+      isImg(f.name) ? el('img', { src: url, loading: 'lazy', alt: f.name }) : (f.name.split('.').pop() || 'plik').toUpperCase().slice(0, 4));
+    grid.append(el('div', { class: 'file' }, thumb,
+      el('div', { class: 'fmeta' }, el('b', { textContent: f.name }), el('span', { textContent: `${fmtDate(f.added)} · ${fmtSize(f.size)}` })),
+      el('div', { class: 'fact' },
+        el('button', { class: 'small', textContent: 'Zmień nazwę', onclick: async () => {
+          const n = prompt('Nowa nazwa pliku:', f.name); if (!n || n === f.name) return;
+          await api(`/students/${s.id}/files/${encodeURIComponent(f.name)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: n }) });
+          reloadFiles(); } }),
+        el('button', { class: 'small danger', textContent: 'Usuń', onclick: async () => {
+          if (!confirm(`Usunąć plik ${f.name}? (trafi do dane/kosz)`)) return;
+          await api(`/students/${s.id}/files/${encodeURIComponent(f.name)}`, { method: 'DELETE' }); reloadFiles(); } }))));
+  }
+  if (!plain.length) grid.append(el('div', { style: 'color:var(--muted);grid-column:1/-1', textContent: 'Brak plików. Wklej pierwszy zrzut z książki.' }));
+  wrap.append(grid);
+  return wrap;
+}
+
+async function reloadFiles() {
+  state.files = await api(`/students/${state.sel}/files`);
+  const area = $('#filesArea'); if (area) area.replaceWith(filesArea(state.students.find(x => x.id === state.sel)));
+  loadStudents();
+}
+
+async function upload(files) {
+  if (!state.sel || !files.length) return;
+  let ok = 0;
+  for (const f of files) {
+    try {
+      let name = f.name;
+      if (!name || /^image\.(png|jpe?g)$/i.test(name)) {
+        const d = new Date(), p = n => String(n).padStart(2, '0');
+        name = `zrzut-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.png`;
+      }
+      await api(`/students/${state.sel}/files?name=${encodeURIComponent(name)}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f });
+      ok++;
+    } catch (e) { toast('Błąd: ' + e.message); }
+  }
+  if (ok) { toast(ok === 1 ? 'Plik zapisany' : `Zapisano pliki: ${ok}`); reloadFiles(); }
+}
+
+document.addEventListener('paste', e => {
+  if (window.__wbOpen) return; // wklejanie obsługuje whiteboard
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length && state.sel) { e.preventDefault(); upload(files); }
+});
+
+function openLightbox(url) { const lb = $('#lightbox'); $('img', lb).src = url; lb.classList.add('on'); }
+$('#lightbox').addEventListener('click', () => $('#lightbox').classList.remove('on'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#lightbox').classList.remove('on'); closeMenu(); closeModal(); } });
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('click', closeMenu);
+document.addEventListener('scroll', closeMenu, true);
+window.addEventListener('resize', closeMenu);
+setInterval(renderList, 60000); // odświeża „następna lekcja” i liczniki
+
+$('#search').addEventListener('input', e => { state.q = e.target.value; renderList(); });
+$('#billing').addEventListener('click', showBilling);
+$('#cal').addEventListener('click', showCalendar);
+$('#add').addEventListener('click', async () => {
+  const s = await api('/students', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imie: 'Nowy', nazwisko: 'uczeń' }) });
+  await loadStudents(); await select(s.id);
+  const first = $('#main .grid2 input'); if (first) { first.focus(); first.select(); }
+});
+// przeciąganie pliku obok strefy nie powinno otwierać go w karcie
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+(async () => {
+  await loadStudents();
+  const id = location.hash.slice(1);
+  if (id === 'rozliczenia') { state.view = 'billing'; renderMain(); }
+  else if (id && state.students.some(s => s.id === id)) await select(id);
+  else { state.view = 'calendar'; renderMain(); } // ekran startowy: kalendarz
+})();
+</script>
+</body>
+</html>

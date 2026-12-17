@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "korepetycje": {
+      "command": "node",
+      "args": ["mcp-server.js"]
+    }
+  }
+}

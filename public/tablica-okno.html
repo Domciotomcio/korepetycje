@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablica</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, "Segoe UI", sans-serif; background: #e9edf3; }
+</style>
+</head>
+<body>
+<!-- Tablica w osobnym oknie (otwierana z karty ucznia). Parametry: student, name (istniejąca tablica) albo suggested (nazwa nowej), sname. -->
+<script src="/tablica.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const studentId = q.get('student');
+  if (!studentId) { document.body.textContent = 'Brak ucznia – otwórz tablicę z karty ucznia.'; return; }
+  let files = [];
+  try { files = await (await fetch(`/api/students/${encodeURIComponent(studentId)}/files`)).json(); } catch (e) { /* bez listy obrazów */ }
+  const imageNames = files
+    .filter(f => /\.(png|jpe?g|gif|webp)$/i.test(f.name) && !/\.tablica\.png$/i.test(f.name))
+    .map(f => f.name);
+  window.Whiteboard.open({
+    studentId,
+    studentName: q.get('sname') || '',
+    name: q.get('name') || undefined,
+    suggestedName: q.get('suggested') || undefined,
+    imageNames,
+    onClose: () => window.close(),
+  });
+})();
+</script>
+</body>
+</html>
