@@ -20,11 +20,11 @@
     { "binding": "PLIKI", "bucket_name": "korepetycje-pliki" }
   ],
 
-  // Logowanie Cloudflare Access. TEAM_DOMAIN i POLICY_AUD uzupełniamy po kroku 8 planu.
+  // Logowanie Cloudflare Access. TEAM_DOMAIN i POLICY_AUD (AUD aplikacji Access, nie jest sekretem).
   // ALLOWED_EMAIL ustawiamy jako sekret (npx wrangler secret put ALLOWED_EMAIL), żeby nie trafił do Gita.
   "vars": {
     "TEAM_DOMAIN": "muddy-union-5fbf.cloudflareaccess.com",
-    "POLICY_AUD": "WPISZ-AUD-APLIKACJI-ACCESS",
+    "POLICY_AUD": "b082c47d47e7f0106b853c4c0e86c1b21a7054ccd64c57ade2b946def6aa7762",
     "ALLOWED_SERVICE_TOKENS": ""
   }
 }
