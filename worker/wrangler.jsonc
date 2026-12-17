@@ -23,7 +23,7 @@
   // Logowanie Cloudflare Access. TEAM_DOMAIN i POLICY_AUD uzupełniamy po kroku 8 planu.
   // ALLOWED_EMAIL ustawiamy jako sekret (npx wrangler secret put ALLOWED_EMAIL), żeby nie trafił do Gita.
   "vars": {
-    "TEAM_DOMAIN": "WPISZ-NAZWE-ZESPOLU.cloudflareaccess.com",
+    "TEAM_DOMAIN": "muddy-union-5fbf.cloudflareaccess.com",
     "POLICY_AUD": "WPISZ-AUD-APLIKACJI-ACCESS",
     "ALLOWED_EMAIL": "",
     "ALLOWED_SERVICE_TOKENS": ""
