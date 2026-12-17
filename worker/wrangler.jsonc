@@ -13,8 +13,8 @@
   },
 
   "d1_databases": [
-    // database_id wpisujemy po utworzeniu bazy: npx wrangler d1 create korepetycje
-    { "binding": "DB", "database_name": "korepetycje", "database_id": "WPISZ-PO-UTWORZENIU-BAZY" }
+    // baza utworzona 2026-12-17 (schemat już wgrany)
+    { "binding": "DB", "database_name": "korepetycje", "database_id": "4be012d2-40c1-4b4e-9099-c932860528cc" }
   ],
   "r2_buckets": [
     { "binding": "PLIKI", "bucket_name": "korepetycje-pliki" }
