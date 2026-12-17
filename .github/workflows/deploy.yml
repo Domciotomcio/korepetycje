@@ -1,0 +1,81 @@
+# CI/CD: sprawdzenie przy każdym pull requeście i wdrożenie na Cloudflare po scaleniu do main.
+# Sekrety repozytorium (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN  – token z prawem edycji Workerów (szablon "Edit Cloudflare Workers")
+#   CLOUDFLARE_ACCOUNT_ID – identyfikator konta Cloudflare
+# Sekret ALLOWED_EMAIL zostaje w Cloudflare (wrangler deploy go nie rusza). Dane uczniów nie biorą udziału.
+name: Sprawdź i wdróż
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wdrozenie-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sprawdz:
+    name: Sprawdzenie (build, test dymny, wdrożenie na sucho)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            worker/package-lock.json
+      - name: Interfejs – instalacja i build (wynik trafia do public/ na runnerze)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Worker – instalacja i składnia
+        working-directory: worker
+        run: |
+          npm ci
+          node --check src/index.js
+          node --check src/auth.js
+          node --check scripts/eksport-d1.mjs
+          node --check scripts/wgraj-pliki.mjs
+      - name: Worker – test dymny (lokalna D1 i R2)
+        working-directory: worker
+        run: node scripts/smoke.mjs
+      - name: Worker – wdrożenie na sucho
+        working-directory: worker
+        run: npx wrangler deploy --dry-run --outdir /tmp/dry
+
+  wdroz:
+    name: Wdrożenie na Cloudflare
+    needs: sprawdz
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            worker/package-lock.json
+      - name: Interfejs – build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Worker – wdrożenie
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm ci
+          npx wrangler deploy
